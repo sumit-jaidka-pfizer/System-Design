@@ -77,22 +77,19 @@ flowchart TD
 ---
 
 ## Level 3: Core Distributed Building Blocks (`03-Distributed-Building-Blocks/`)
-*The Lego bricks of every large-scale architecture.*
+*Core order: `3.0`, `3.1`, `3.2`, `3.3`, `3.4`, `3.6`, `3.7`. Start with the [Level 3 guide](03-Distributed-Building-Blocks/README.md). Learn what each building block costs; the capstone changes only one read path in the existing service.*
 
-- [ ] **3.0 CS Primer for Level 3 (From Scratch)**: Proxies (middlemen), Hash Modulo (`hash(key) % N`) and why it breaks when `N` changes, Queues (FIFO lines), and Pub/Sub (radio broadcast vs. direct phone call).
-  - *Python Lab*: `3.0_modulo_vs_queues_primer.py` (See why `hash(key) % N` remaps 80%+ of keys when 1 server is added).
-- [ ] **3.1 Load Balancing at Scale**: L4 (Transport/TCP) vs. L7 (Application/HTTP) Load Balancers, Algorithms (Round Robin, Least Connections, Power of Two Choices, Consistent Hash), Maglev, DSR (Direct Server Return).
-  - *Python Lab*: `l7_reverse_proxy.py` (Build an async L7 load balancer with health checks and Power-of-Two-Choices routing).
-- [ ] **3.2 Caching Architecture & Failure Modes**: Cache-Aside, Read-Through, Write-Through, Write-Behind; Eviction (LRU, LFU, Window-TinyLFU); Cache Stampede (Thundering Herd), Penetration (Bloom Filter), Avalanche, and Hot Key mitigation.
-  - *Python Lab*: `lru_stampede_protection.py` (Build a `fakeredis`-backed cache with Singleflight / Promise coalescing and probabilistic early expiration).
-- [ ] **3.3 Rate Limiting & Traffic Shaping**: Token Bucket, Leaky Bucket, Fixed Window, Sliding Window Log, Sliding Window Counter, and Distributed Rate Limiting (Redis Lua atomicity / Race conditions).
-  - *Python Lab*: `rate_limiters.py` (Implement & benchmark Token Bucket and Sliding Window rate limiters under burst traffic).
-- [ ] **3.4 Asynchronous Messaging & Event Streaming**: Point-to-Point Queues (RabbitMQ/SQS) vs. Append-Only Commit Logs (Kafka), Consumer Groups, Partition Ordering, Backpressure, Dead Letter Queues (DLQ).
-  - *Python Lab*: `mini_kafka_broker.py` (Build a partitioned, disk-backed append-only log broker with consumer offset tracking).
-- [ ] **3.5 Distributed Unique ID Generators**: UUIDv4 vs. UUIDv7 (time-ordered B-Tree friendly) vs. Database Ticket Servers vs. Twitter Snowflake (64-bit layout) vs. Clock Skew hazards.
-  - *Python Lab*: `snowflake_id_generator.py` (Build a lock-free Snowflake ID generator producing 100k+ sortable IDs/sec and compare B-Tree insert speed of UUIDv4 vs. Snowflake).
-- [ ] **3.6 Service Decomposition, API Gateways & Schema Evolution**: Modular Monolith vs. Microservices, BFF (Backend-for-Frontend), Service Discovery, Sidecar/Service Mesh (Envoy), and Backward/Forward Schema Compatibility.
-- [ ] **3.7 Level 3 Boss Fight (Spiral Capstone v3)**: *Scale a Flash-Sale E-Commerce Architecture from 1K to 500K Peak RPS* using Edge Caching, Singleflight, Token Bucket Queueing, and Async Order Processing.
+- [ ] **3.0 Routing, Queues, and Pub/Sub**: Distinguish picking a worker, deferring work, and notifying subscribers. Count key movement from 2 to 3 or 4 to 5 workers with uniform hash slots. [Lesson](03-Distributed-Building-Blocks/3.0-routing-queues-and-pub-sub.md) · [Lab](03-Distributed-Building-Blocks/labs/worker_routing.py).
+- [ ] **3.1 Load Balancing**: Check worker health and compare round robin with power of two choices on in-process HTTP. Deep dive: L4 versus L7, consistent hashing, Maglev, and direct server return. [Lesson](03-Distributed-Building-Blocks/3.1-load-balancing.md) · [Lab](03-Distributed-Building-Blocks/labs/l7_reverse_proxy.py).
+- [ ] **3.2 Caching and Cold Bursts**: Compare cache read/write policies and count how sharing a fill limits a stampede. Separate expiry, eviction, and staleness. Optional: model an early-refresh decision. [Lesson](03-Distributed-Building-Blocks/3.2-caching.md) · [Lab](03-Distributed-Building-Blocks/labs/lru_stampede_protection.py).
+- [ ] **3.3 Rate Limiting and Traffic Shaping**: Count admissions for the same burst under a token bucket and an exact sliding window. Explain what changes when the quota is shared. [Lesson](03-Distributed-Building-Blocks/3.3-rate-limiting.md) · [Lab](03-Distributed-Building-Blocks/labs/rate_limiters.py).
+- [ ] **3.4 Queues and Repeated Delivery**: Queue one packing job, lose the acknowledgment, and check how many effects commit. Explain backpressure and failed jobs. Deep dive: replayable logs, consumer groups, and partition ordering. [Lesson](03-Distributed-Building-Blocks/3.4-queues-and-repeated-delivery.md) · [Lab](03-Distributed-Building-Blocks/labs/packing_jobs.py).
+- [ ] **3.6 Service Boundaries and API Evolution**: Compare a modular app and independently deployed services, then check old and new readers against both versions of an orders reply. [Lesson](03-Distributed-Building-Blocks/3.6-service-boundaries-and-api-evolution.md) · [Lab](03-Distributed-Building-Blocks/labs/order_api_compatibility.py).
+- [ ] **3.7 Level 3 Boss Fight (Spiral Capstone v3)**: Measure repeated reads on the SQLite orders app. Add a cache, replay the same workload, and demonstrate the new freshness failure. [Lesson](03-Distributed-Building-Blocks/3.7-orders-service-capstone.md) · [Lab](03-Distributed-Building-Blocks/labs/orders_cache_baseline.py).
+
+### Optional Deep Dive
+
+- [ ] **3.5 Unique ID Generators**: After `3.4`, compare UUIDv4, UUIDv7, SQLite-assigned IDs, and a Snowflake-style model. Test ordering, duplicate worker numbers, and clock setback. [Lesson](03-Distributed-Building-Blocks/3.5-unique-id-generators.md) · [Lab](03-Distributed-Building-Blocks/labs/order_id_generators.py).
 
 ---
 
