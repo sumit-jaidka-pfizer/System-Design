@@ -29,7 +29,7 @@ def main() -> None:
     overlaps.add_column("Read size")
     overlaps.add_column("Write size")
     overlaps.add_column("Shared replicas", justify="right")
-    for read_size, write_size, expected in ((2, 3, 0), (3, 3, 1)):
+    for read_size, write_size, expected in ((2, 3, 0), (2, 4, 1), (3, 3, 1)):
         overlap = minimum_overlap(nodes, read_size, write_size)
         if overlap != expected:
             raise RuntimeError("Wrong minimum overlap")

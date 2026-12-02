@@ -59,6 +59,7 @@ def main() -> None:
     cluster = OrderCluster()
     key = "checkout-42"
     order = Order(id=1, item="notebook", quantity=2)
+    local_before_create = cluster.read_local("D", order.id)
     original_reply = cluster.create("A", key, order.item, order.quantity)
     if original_reply != (201, order):
         raise RuntimeError("The majority should have created the order before the reply was lost")
@@ -67,7 +68,6 @@ def main() -> None:
     table.add_column("Operation")
     table.add_column("Contact")
     table.add_column("Caller sees")
-    table.add_row("Original create", "A", "Timeout")
 
     def record(label: str, contact: str, actual: OrderReply, expected: OrderReply) -> None:
         if actual != expected:
@@ -75,17 +75,20 @@ def main() -> None:
         status, saved = actual
         table.add_row(label, contact, f"{status}, order {saved.id}" if saved is not None else str(status))
 
+    record("Local lookup before create (comparison)", "D", local_before_create, (404, None))
+    table.add_row("Original create", "A", "Timeout")
     record("Retry same key", "D", cluster.create("D", key, order.item, order.quantity), (503, None))
     record("New key", "D", cluster.create("D", "another-order", "pen", 1), (503, None))
     record("Retry same key", "B", cluster.create("B", key, order.item, order.quantity), (201, order))
     record("Retry key with changed quantity", "B", cluster.create("B", key, order.item, 3), (409, None))
-    record("Local lookup (comparison only)", "D", cluster.read_local("D", order.id), (404, None))
+    record("Local lookup after create (comparison)", "D", cluster.read_local("D", order.id), (404, None))
     record("Strong lookup", "D", cluster.read_strong("D", order.id), (503, None))
     record("Strong lookup", "B", cluster.read_strong("B", order.id), (200, order))
     split_counts = cluster.order_counts()
 
     cluster.heal()
     record("Strong lookup after catch-up", "D", cluster.read_strong("D", order.id), (200, order))
+    record("Strong lookup for never-created order 2", "D", cluster.read_strong("D", order.id + 1), (404, None))
     record("Retry same key after catch-up", "D", cluster.create("D", key, order.item, order.quantity), (201, order))
     healed_counts = cluster.order_counts()
     if split_counts != (1, 1, 1, 0, 0) or healed_counts != (1, 1, 1, 1, 1):

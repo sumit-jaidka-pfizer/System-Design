@@ -68,32 +68,45 @@ async def main() -> None:
                     raise RuntimeError("The original orders API could not seed the workload")
 
             baseline = ReadPath(origin)
-            cached = ReadPath(origin, cache={})
+            saved_replies: dict[int, httpx.Response] = {}
+            cached = ReadPath(origin, cache=saved_replies)
             baseline_replies, baseline_ms = await measure(baseline, order_ids)
             cached_replies, cached_ms = await measure(cached, order_ids)
             if baseline_replies != expected or cached_replies != expected:
                 raise RuntimeError("The two paths must preserve the order replies")
-            if (baseline.origin_reads, cached.origin_reads) != (100, 6):
+            baseline_reads, cached_reads = baseline.origin_reads, cached.origin_reads
+            if (baseline_reads, cached_reads) != (100, 6):
                 raise RuntimeError("Expected 100 origin reads without caching and 6 with it")
 
             with closing(sqlite3.connect(database_path, autocommit=True)) as database:
                 database.execute("UPDATE orders SET quantity = ? WHERE id = ?", (3, 1))
             stale = (await cached.get_order(1)).json()["quantity"]
             current = (await origin.get("/orders/1")).json()["quantity"]
-            if (stale, current) != (1, 3):
-                raise RuntimeError("The freshness probe did not reproduce a stale cache hit")
+            if (stale, current, cached.origin_reads) != (1, 3, cached_reads):
+                raise RuntimeError("Expected a stale hit without a new origin read")
+            del saved_replies[1]
+            refetched = (await cached.get_order(1)).json()["quantity"]
+            if (refetched, cached.origin_reads) != (3, cached_reads + 1):
+                raise RuntimeError("The next read should fetch the corrected quantity after removal")
 
     table = Table(title="Same 100 reads against the Level 2 SQLite orders app")
     table.add_column("Path")
     table.add_column("Origin GETs", justify="right")
     table.add_column("Total replies", justify="right")
     table.add_column("One run (ms)", justify="right")
-    table.add_row("Unchanged", str(baseline.origin_reads), str(len(baseline_replies)), f"{baseline_ms:.1f}")
-    table.add_row("Cache successful reads", str(cached.origin_reads), str(len(cached_replies)), f"{cached_ms:.1f}")
+    table.add_row("Unchanged", str(baseline_reads), str(len(baseline_replies)), f"{baseline_ms:.1f}")
+    table.add_row("Cache successful reads", str(cached_reads), str(len(cached_replies)), f"{cached_ms:.1f}")
+
+    freshness = Table(title="Quantity after the SQLite correction (outside the timed workload)")
+    freshness.add_column("Read path")
+    freshness.add_column("Quantity", justify="right")
+    freshness.add_row("Cache before removing the old copy", str(stale))
+    freshness.add_row("Direct origin read", str(current))
+    freshness.add_row("Cache after removing the old copy", str(refetched))
 
     console = Console()
     console.print(table)
-    console.print(f"After a direct database correction: cached quantity {stale}, origin quantity {current}.")
+    console.print(freshness)
     console.print(
         "[bold yellow]Key Architect Insight:[/bold yellow] Repeated reads can skip origin calls, "
         "but an old answer can survive a source update. The timings are an in-process observation, not capacity."

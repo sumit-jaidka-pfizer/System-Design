@@ -42,9 +42,19 @@ def save_checkout(database: sqlite3.Connection, *, atomic: bool, stop_here: bool
         raise
 
 
+def order_status(database: sqlite3.Connection, order_id: int) -> str:
+    saved = database.execute("SELECT status FROM orders WHERE id = ?", (order_id,)).fetchone()
+    if saved is None:
+        raise RuntimeError(f"Checkout cannot find order {order_id}")
+    return saved[0]
+
+
 def run_checkout(
     database: sqlite3.Connection, payments: PaymentLedger, event_id: str, order_id: int, *, stock_available: bool
 ) -> None:
+    if order_status(database, order_id) != "pending":
+        return
+
     payments.apply(f"{event_id}:charge", 20)
     if stock_available:
         status = "confirmed"
@@ -86,27 +96,35 @@ def main() -> None:
             raise RuntimeError("Expected one saved checkout message")
         event_id, order_id = messages[0]
         payments = PaymentLedger()
+        payments.apply(f"{event_id}:charge", 20)
         with closing(sqlite3.connect(path, autocommit=True)) as database:
-            for _ in range(2):
-                run_checkout(database, payments, event_id, order_id, stock_available=False)
-            status = database.execute("SELECT status FROM orders WHERE id = ?", (order_id,)).fetchone()[0]
+            run_checkout(database, payments, event_id, order_id, stock_available=False)
+            after_resume = order_status(database, order_id)
+            recorded_on_resume = payments.entries.copy()
+        with closing(sqlite3.connect(path, autocommit=True)) as database:
+            run_checkout(database, payments, event_id, order_id, stock_available=True)
+            after_replay = order_status(database, order_id)
 
-    if status != "cancelled" or payments.entries != {"checkout-42:charge": 20, "checkout-42:refund": -20}:
-        raise RuntimeError("Duplicate delivery changed the intended checkout outcome")
+    expected = {"checkout-42:charge": 20, "checkout-42:refund": -20}
+    if (after_resume, recorded_on_resume) != ("cancelled", expected):
+        raise RuntimeError("Resuming checkout did not preserve the charge and record one refund")
+    if (after_replay, payments.entries) != (after_resume, recorded_on_resume):
+        raise RuntimeError("Replay must not change a completed checkout outcome")
 
-    checkout = Table(title="Stock is out; replay the same saved checkout message")
-    checkout.add_column("Deliveries")
+    checkout = Table(title="Resume after a charge, then replay after restocking")
+    checkout.add_column("Delivery")
     checkout.add_column("Charges recorded")
     checkout.add_column("Refunds recorded")
     checkout.add_column("Final order state")
-    checkout.add_row("2", "1", "1", status)
+    checkout.add_row("Resume pending order, no stock", "1", "1", after_resume)
+    checkout.add_row("Replay after reopening, stock available", "1", "1", after_replay)
 
     console = Console()
     console.print(rows)
     console.print(checkout)
     console.print(
         "[bold yellow]Key Architect Insight:[/bold yellow] The outbox makes the intent to send "
-        "recoverable. It does not prevent duplicate delivery; the modeled payment ledger remembers separate action keys."
+        "recoverable. Payment keys protect the effects; the saved order state keeps a replay from making a new decision."
     )
 
 

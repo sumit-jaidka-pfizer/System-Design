@@ -61,6 +61,8 @@ def create_proxy(router: Router, policy: Policy) -> FastAPI:
             raise HTTPException(503, "No healthy worker")
         try:
             reply = await worker.fetch_order(order_id)
+        except httpx.TimeoutException as error:
+            raise HTTPException(504, "Worker request timed out") from error
         except httpx.RequestError as error:
             raise HTTPException(502, "Worker request failed") from error
         return Response(
@@ -74,13 +76,18 @@ def create_proxy(router: Router, policy: Policy) -> FastAPI:
 
 
 def test_transport(
-    available: bool, held_request: tuple[asyncio.Event, asyncio.Event] | None = None
+    available: bool,
+    held_request: tuple[asyncio.Event, asyncio.Event] | None = None,
+    *,
+    read_failure: type[httpx.RequestError] | None = None,
 ) -> httpx.MockTransport:
     async def reply(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/health":
             return httpx.Response(200 if available else 503)
         if not available:
             return httpx.Response(503)
+        if read_failure is not None:
+            raise read_failure("Simulated worker failure", request=request)
         if request.url.path == "/orders/41" and held_request is not None:
             started, release = held_request
             started.set()
@@ -101,8 +108,8 @@ async def through_proxy(router: Router, policy: Policy, order_id: int) -> httpx.
 
 async def main() -> None:
     started, release = asyncio.Event(), asyncio.Event()
-    table = Table(title="Route one order read while another request is in flight")
-    table.add_column("Policy")
+    table = Table(title="Choose an orders worker, then handle its result")
+    table.add_column("Case")
     table.add_column("Worker chosen")
     table.add_column("HTTP status", justify="right")
 
@@ -146,6 +153,21 @@ async def main() -> None:
         if reply.status_code != 503 or any(worker.in_flight for worker in workers):
             raise RuntimeError("Expected no route and no remaining in-flight requests")
         table.add_row("No healthy workers", "None", str(reply.status_code))
+
+        for label, failure, expected_status in (
+            ("Could not connect after probe", httpx.ConnectError, 502),
+            ("Timed out after probe", httpx.ReadTimeout, 504),
+        ):
+            transport = test_transport(True, read_failure=failure)
+            async with httpx.AsyncClient(transport=transport, base_url="http://probe-ok.test") as client:
+                worker = Worker("probe-ok", client)
+                await worker.probe()
+                if not worker.healthy:
+                    raise RuntimeError("The worker must pass its probe before the order request fails")
+                reply = await through_proxy(Router([worker]), "Round robin", 42)
+                if (reply.status_code, worker.in_flight) != (expected_status, 0):
+                    raise RuntimeError(f"Unexpected status or in-flight count for {label}")
+                table.add_row(label, worker.name, str(reply.status_code))
 
     console = Console()
     console.print(table)
