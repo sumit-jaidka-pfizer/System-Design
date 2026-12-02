@@ -44,20 +44,17 @@ flowchart TD
 ---
 
 ## Level 1: OS, Hardware & Networking Physics (`01-OS-And-Networking-Foundations/`)
-*Before designing for 100M users, you must understand what happens inside a single machine and across a single wire.*
+*Core order: `1.0`, `1.1`, `1.4`, `1.2`, `1.3`, `1.5`, `1.6`. Use the connection from `0.4` to build one small service before going deeper into its OS and network behavior.*
 
-- [ ] **1.0 CS Primer for Level 1 (From Scratch)**: CPU Clock Cycles, Cache Lines (why grabbing 1 item grabs its neighbors), Virtual Memory, the OS Page Cache (the OS's secret notepad), and Blocking vs. Non-Blocking I/O.
-  - *Python Lab*: `1.0_cache_and_io_primer.py` (Visualize sequential vs. random memory access and blocking vs. non-blocking waits).
-- [ ] **1.1 Hardware & Latency Numbers Every Architect Must Know**: CPU caches (L1/L2/L3), RAM vs. NVMe SSD vs. Network RTT, and Back-of-the-Envelope math.
-  - *Python Lab*: `latency_benchmark.py` (Measure memory vs. OS Page Cache vs. disk `fsync` vs. localhost socket vs. hash compute in Python).
-- [ ] **1.2 OS Internals for Backend Scale**: Processes vs. Threads vs. Coroutines (`asyncio`), Kernel vs. User Space, Context Switching, Virtual Memory, Page Cache, and `fsync`.
-  - *Python Lab*: `c10k_concurrency_lab.py` (Compare Thread-per-connection vs. Non-blocking Event Loop / `selectors` under 1,000 concurrent connections).
-- [ ] **1.3 Networking From the Wire Up**: OSI/TCP-IP Stack, TCP 3-Way Handshake, Congestion Control, Head-of-Line Blocking, UDP, and TLS 1.3 handshake overhead.
-  - *Python Lab*: `raw_tcp_udp_server.py` (Build a raw TCP & UDP echo server with `socket` and inspect framing/partial reads).
-- [ ] **1.4 Application Protocols**: HTTP/1.1 vs. HTTP/2 (multiplexing) vs. HTTP/3 (QUIC over UDP), WebSockets, Server-Sent Events (SSE), gRPC (Protobuf), and GraphQL.
-  - *Python Lab*: `http_vs_sse_streaming.py` (Implement raw HTTP/1.1 keep-alive and SSE streaming server).
-- [ ] **1.5 DNS, Anycast & Edge Routing**: How a packet finds your server—Recursive/Authoritative DNS, TTL trade-offs, BGP Anycast, and Geo-DNS.
-- [ ] **1.6 Level 1 Boss Fight (Spiral Capstone v1)**: *Design & Benchmark a Single-Server High-Concurrency Ingestion API*—diagnose whether your bottleneck is CPU, RAM, Disk `fsync`, Ephemeral Ports, or Event Loop blocking.
+- [ ] **1.0 CPU Cache, Memory, and I/O Primer**: Separate CPU cache lines from the OS page cache and predict how access order affects locality. [Lesson](01-OS-And-Networking-Foundations/1.0-cache-and-io-primer.md) · [Lab](01-OS-And-Networking-Foundations/labs/cache_and_io_primer.py).
+- [ ] **1.1 Hardware & Latency Numbers Every Architect Must Know**: Measure several boundaries, including cached file writes versus `fsync`, and use the evidence to decide what to investigate. [Lesson](01-OS-And-Networking-Foundations/1.1-hardware-and-latency-numbers.md) · [Lab](01-OS-And-Networking-Foundations/labs/latency_benchmark.py).
+- [ ] **1.4 HTTP and the First Orders API**: Trace `POST /orders` and `GET /orders/{id}` and check create, lookup, and validation responses. [Lesson](01-OS-And-Networking-Foundations/1.4-http-and-the-first-orders-api.md) · [Lab](01-OS-And-Networking-Foundations/labs/orders_api.py). Deep dive: HTTP/2, HTTP/3 and QUIC, WebSockets, SSE, gRPC, and GraphQL.
+- [ ] **1.2 Waiting, Threads, and Async**: Compare serial execution, threads, and cooperative tasks for a fixed set of simulated waits. [Lesson](01-OS-And-Networking-Foundations/1.2-waiting-threads-and-async.md) · [Lab](01-OS-And-Networking-Foundations/labs/order_waits.py). Deep dive: context switching and virtual memory.
+- [ ] **1.3 TCP Connections and Reuse**: Separate connection setup from request handling and count the setups reuse avoids. [Lesson](01-OS-And-Networking-Foundations/1.3-tcp-connection-reuse.md) · [Lab](01-OS-And-Networking-Foundations/labs/tcp_connection_reuse.py). Deep dive: congestion control, UDP, and TLS handshake costs.
+- [ ] **1.5 DNS and Cache Lifetime**: Predict when a cached address changes after the source moves. [Lesson](01-OS-And-Networking-Foundations/1.5-dns-and-cache-lifetime.md) · [Lab](01-OS-And-Networking-Foundations/labs/dns_cache_ttl.py). Deep dive: Anycast, BGP, and Geo-DNS.
+- [ ] **1.6 Level 1 Boss Fight (Spiral Capstone v1)**: Measure the same orders API over loopback HTTP and repeat a lookup after starting a fresh instance. [Lesson](01-OS-And-Networking-Foundations/1.6-orders-service-capstone.md) · [Lab](01-OS-And-Networking-Foundations/labs/orders_baseline.py).
+
+**Before Level 2:** Explain what `201 Created` establishes and why it does not promise recovery across launches in this version. Keep the two HTTP routes and compare the same workload when adding SQLite storage.
 
 ---
 

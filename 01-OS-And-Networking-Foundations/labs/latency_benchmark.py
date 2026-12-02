@@ -8,7 +8,7 @@ import statistics
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 from rich.console import Console
@@ -26,7 +26,7 @@ def read_exact(connection: socket.socket, size: int) -> bytes:
 
 
 @contextmanager
-def localhost_echo() -> socket.socket:
+def localhost_echo() -> Iterator[socket.socket]:
     payload_size = 64
     stop_payload = b"\xff" * payload_size
     server_errors: list[OSError] = []
@@ -117,7 +117,7 @@ def main() -> None:
 
     results.append(
         (
-            "1. RAM Lookup (Python list index)",
+            "1. Python list lookup",
             100_000,
             *measure(read_python_list, 100_000),
             "Baseline (1.0x)",
@@ -147,7 +147,7 @@ def main() -> None:
             med_buf, p95_buf = measure(write_page_cache_only, 5_000)
             results.append(
                 (
-                    "3. OS Page Cache Write (No fsync)",
+                    "3. Cached file overwrite",
                     5_000,
                     med_buf,
                     p95_buf,
@@ -184,7 +184,7 @@ def main() -> None:
             med_fsync, p95_fsync = measure(write_and_fsync, 30)
             results.append(
                 (
-                    "5. Durable Disk Write (write + fsync)",
+                    "5. Overwrite + fsync",
                     30,
                     med_fsync,
                     p95_fsync,
@@ -193,12 +193,12 @@ def main() -> None:
             )
 
     table = Table(title="Lesson 1.1 Empirical Hardware & OS Boundary Benchmark")
-    table.add_column("Operation / Boundary Crossed", style="cyan")
-    table.add_column("Iterations", justify="right")
-    table.add_column("Median Latency", justify="right", style="bold green")
-    table.add_column("P95 Batch Latency", justify="right", style="yellow")
-    table.add_column("Serial Ceiling (ops/s)", justify="right", style="bold magenta")
-    table.add_column("Relative Penalty", justify="right", style="red")
+    table.add_column("Operation", style="cyan")
+    table.add_column("Ops/batch", justify="right")
+    table.add_column("Median avg", justify="right", style="bold green")
+    table.add_column("P95 avg", justify="right", style="yellow")
+    table.add_column("Est. ops/s", justify="right", style="bold magenta")
+    table.add_column("vs. list", justify="right", style="red")
 
     for name, iterations, median_ns, p95_ns, penalty in results:
         throughput = 1_000_000_000 / median_ns
@@ -213,11 +213,10 @@ def main() -> None:
 
     console.print(table)
     console.print(
-        f"\n[bold yellow]Key Architect Insight:[/bold yellow] Writing to the OS Page Cache took "
-        f"[bold green]{format_latency(med_buf)}[/bold green], whereas forcing durability via "
-        f"[bold red]os.fsync()[/bold red] took [bold red]{format_latency(med_fsync)}[/bold red] "
-        f"([bold]{med_fsync / med_buf:,.0f}x slower![/bold]). This is why databases use "
-        f"Group Commit and why Kafka relies on OS Page Cache + replication instead of per-message fsync."
+        f"\n[bold yellow]Key Architect Insight:[/bold yellow] A cached overwrite took "
+        f"{format_latency(med_buf)}; the overwrite with a sync took {format_latency(med_fsync)} "
+        f"({med_fsync / med_buf:,.0f}x as long in this run). P95 is from five batch averages, "
+        "not individual requests. This measures the cost of the call, not recovery after a failure."
     )
 
 
