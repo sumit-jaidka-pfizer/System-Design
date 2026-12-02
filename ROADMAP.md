@@ -59,21 +59,20 @@ flowchart TD
 ---
 
 ## Level 2: Data & Storage Engine Internals (`02-Storage-Engines-And-Databases/`)
-*Databases are not black boxes. At scale, choosing the wrong storage engine will destroy your write throughput or read latency.*
+*Core order: `2.0`, `2.2`, `2.3`, `2.4`, `2.6`. Learn to model and query the orders before studying an engine's implementation. Take `2.1` or `2.5` after `2.2` when the related questions arise.*
 
-- [ ] **2.0 CS Primer for Level 2 (From Scratch)**: How files live on disk (blocks/pages), Binary Search Trees vs. B-Trees (why disk trees are fat and short), Append-Only Logs vs. In-Place Updates, and Locks/Mutexes.
-  - *Python Lab*: `2.0_files_indexes_and_locks.py` (Build a simple file index from scratch and see why updating the middle of a file is slow).
-- [ ] **2.1 How Databases Store Data on Disk**: Write-Ahead Log (WAL), Pages, B+ Trees (PostgreSQL/MySQL InnoDB) vs. LSM Trees + SSTables + Bloom Filters (RocksDB/Cassandra).
-  - *Python Lab*: `mini_lsm_engine.py` (Build a working Log-Structured Merge-tree KV store with WAL, MemTable, and Bloom Filter in <150 lines of Python).
-- [ ] **2.2 Relational Internals & ACID**: Isolation Levels (Read Committed, Repeatable Read, Serializable), MVCC (Multi-Version Concurrency Control), Write Skew, Phantom Reads, and Indexing (Composite, Covering, B-Tree).
-  - *Python Lab*: `sqlite_mvcc_concurrency.py` (Simulate race conditions, double-booking, optimistic vs. pessimistic locking using Python `sqlite3` in WAL mode).
-- [ ] **2.3 Replication Architecture**: Single-Leader (Sync vs. Async, Replication Lag anomalies: Read-Your-Writes, Monotonic Reads), Multi-Leader, Leaderless (Dynamo-style Quorums $R + W > N$, Sloppy Quorums, Hinted Handoff, Read Repair).
-  - *Python Lab*: `quorum_replication_sim.py` (Simulate a 5-node leaderless cluster with tunable $N, R, W$ and read-repair).
-- [ ] **2.4 Partitioning / Sharding Strategies**: Range-based vs. Hash-based sharding, Consistent Hashing with Virtual Nodes, Hot Key / Celebrity Problem, and Secondary Index partitioning (Document-Partitioned/Local vs. Term-Partitioned/Global).
-  - *Python Lab*: `consistent_hashing_ring.py` (Implement a Consistent Hash Ring with virtual nodes and measure key migration % when a node dies).
-- [ ] **2.5 OLTP (Row-Store) vs. OLAP (Columnar) & Polyglot Persistence**: Row-oriented (`SQLite`/`Postgres`) vs. Columnar Vectorized Engines (`DuckDB`/`ClickHouse`/Parquet), Wide-Column, Graph, Time-Series, and Inverted Index (Elasticsearch).
-  - *Python Lab*: `oltp_vs_olap_benchmark.py` (Benchmark `sqlite3` vs. `duckdb` on 1,000,000 rows: point lookups vs. analytical aggregations).
-- [ ] **2.6 Level 2 Boss Fight (Spiral Capstone v2)**: *Architect the Data Layer for a Multi-Tenant SaaS + Real-Time Analytics Dashboard*—choose sharding keys, handle hot tenants, and separate OLTP from OLAP without killing transactional latency.
+- [ ] **2.0 Tables, Queries, and Keys**: Model the existing `id`, `item`, and `quantity` fields in SQLite. Separate constraint checks from access paths. [Lesson](02-Storage-Engines-And-Databases/2.0-tables-queries-and-keys.md) · [Lab](02-Storage-Engines-And-Databases/labs/orders_tables.py).
+- [ ] **2.2 Transactions and Isolation**: Use two real SQLite WAL connections to see snapshot reads, writer contention, and rollback. Other systems' isolation modes are a separate comparison. [Lesson](02-Storage-Engines-And-Databases/2.2-transactions-and-isolation.md) · [Lab](02-Storage-Engines-And-Databases/labs/sqlite_wal_transactions.py).
+- [ ] **2.3 Replication and Stale Reads**: Compare a primary and delayed follower, and distinguish an unobserved reply from a failed write. Leaderless quorums wait until `4.3`. [Lesson](02-Storage-Engines-And-Databases/2.3-replication-and-stale-reads.md) · [Lab](02-Storage-Engines-And-Databases/labs/replica_lag.py).
+- [ ] **2.4 Sharding and Hot Keys**: Compare range and hash placement for recent IDs and one popular ID. Deep dive: consistent hashing, virtual nodes, and distributed secondary indexes. [Lesson](02-Storage-Engines-And-Databases/2.4-sharding-and-hot-keys.md) · [Lab](02-Storage-Engines-And-Databases/labs/order_sharding.py).
+- [ ] **2.6 Level 2 Boss Fight (Spiral Capstone v2)**: Keep the HTTP routes, move orders to a SQLite file, and verify that a committed order and its retry key survive reopening. Compare one lookup before and after an index; do not shard by default. [Lesson](02-Storage-Engines-And-Databases/2.6-sqlite-orders-capstone.md) · [Lab](02-Storage-Engines-And-Databases/labs/orders_sqlite.py).
+
+### Optional Deep Dives
+
+- [ ] **2.1 Pages, Logs, and Sorted Runs** (**Deep dive**): Model page updates, sorted-run writes, and compaction while holding the logical changes fixed. [Lesson](02-Storage-Engines-And-Databases/2.1-pages-logs-and-sorted-runs.md) · [Lab](02-Storage-Engines-And-Databases/labs/page_updates_vs_runs.py).
+- [ ] **2.5 Orders and Analytics** (**Deep dive**): Compare the same point lookup and report in SQLite and DuckDB, and decide when separate reporting is worth the freshness cost. [Lesson](02-Storage-Engines-And-Databases/2.5-orders-and-analytics.md) · [Lab](02-Storage-Engines-And-Databases/labs/orders_analytics.py).
+
+**Before Level 3:** Be able to explain why an order and its request key commit together, and show how you would measure a slow read or a burst against the existing SQLite service before changing the design.
 
 ---
 
