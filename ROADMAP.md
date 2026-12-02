@@ -94,19 +94,17 @@ flowchart TD
 ---
 
 ## Level 4: Distributed Systems Theory & Consensus (`04-Distributed-Systems-Internals/`)
-*Where Senior Engineers become Staff+ Architects—understanding what breaks when networks partition and clocks lie.*
+*Core order: `4.0` through `4.6`. Start with the [Level 4 guide](04-Distributed-Systems-Internals/README.md). Follow one order through lost replies, disagreeing clocks, and a network split before reasoning about recovery.*
 
-- [ ] **4.0 CS Primer for Level 4 (From Scratch)**: State Machines (deterministic inputs $\rightarrow$ outputs), why two computers never have the exact same clock time, Quorums (majority voting), and Idempotency ($f(f(x)) = f(x)$).
-  - *Python Lab*: `4.0_state_machines_and_idempotency.py` (See how duplicate network retries corrupt a bank balance and how an Idempotency Key fixes it in 10 lines of code).
-- [ ] **4.1 The Eight Fallacies of Distributed Computing & Partial Failures**: Network partitions, asymmetric links, grey failures, GC pauses, and why timeouts are never simple.
-- [ ] **4.2 Time, Clocks & Ordering**: Physical Clocks (NTP skew), Monotonic vs. Wall-Clock Time, Lamport Timestamps, Vector Clocks, and Google TrueTime (Spanner).
-  - *Python Lab*: `vector_clocks_causality.py` (Detect causal ordering vs. concurrent conflicts across 3 nodes using Vector Clocks).
-- [ ] **4.3 CAP Theorem, PACELC & Consistency Models**: Linearizability vs. Sequential Consistency vs. Causal Consistency vs. Eventual Consistency; CRDTs (Conflict-Free Replicated Data Types).
-- [ ] **4.4 Consensus, Leader Election & Distributed Locks**: Split-Brain problem, **Fencing Tokens** (why Redlock alone is unsafe for correctness), Paxos intuition, and **Raft** (Leader Election, Log Replication, Safety).
-  - *Python Lab*: `raft_leader_election.py` (Simulate a 5-node Raft cluster with heartbeats, randomized election timeouts, and split-brain prevention via fencing tokens).
-- [ ] **4.5 Distributed Transactions**: Two-Phase Commit (2PC) & why it blocks, Saga Pattern (Choreography vs. Orchestration), Transactional Outbox Pattern, Change Data Capture (CDC), and Idempotency Keys.
-  - *Python Lab*: `saga_orchestrator_outbox.py` (Simulate an e-commerce order/payment/inventory workflow with Transactional Outbox, compensating transactions, and idempotency keys).
-- [ ] **4.6 Level 4 Boss Fight (Spiral Capstone v4)**: *Survive a Split-Brain Network Partition in a Distributed Ledger & Inventory System* without double-charging or corrupting state.
+- [ ] **4.0 State, Retries, and Majorities**: Apply keyed creates to one register and count which replica groups must share a member. [Lesson](04-Distributed-Systems-Internals/4.0-state-retries-and-majorities.md) · [Lab](04-Distributed-Systems-Internals/labs/order_state_and_majorities.py).
+- [ ] **4.1 Partial Failures and Lost Replies**: Trace delayed and lost messages in both directions. Explain why a timeout cannot tell whether an order exists. Optional: the eight fallacies, grey failures, and pauses. [Lesson](04-Distributed-Systems-Internals/4.1-partial-failures.md) · [Lab](04-Distributed-Systems-Internals/labs/order_request_failures.py).
+- [ ] **4.2 Time, Clocks, and Ordering**: Compare wall and monotonic clocks, then follow a message with Lamport and vector clocks. Optional: NTP and TrueTime. [Lesson](04-Distributed-Systems-Internals/4.2-time-clocks-and-ordering.md) · [Lab](04-Distributed-Systems-Internals/labs/vector_clocks_causality.py).
+- [ ] **4.3 Partitions, Quorums, and Consistency**: Explain CAP and PACELC, then test how overlapping quorums can still return inconsistent results during a pending write. Optional: session guarantees, CRDTs, sloppy quorums, hinted handoff, and read repair. [Lesson](04-Distributed-Systems-Internals/4.3-partitions-quorums-and-consistency.md) · [Lab](04-Distributed-Systems-Internals/labs/quorum_reads.py).
+- [ ] **4.4 Elections and Fencing**: Count Raft-style votes in one term, then separately test a resource that rejects an older writer. Deep dive: full Raft log replication, Paxos, and lease-based locks. [Lesson](04-Distributed-Systems-Internals/4.4-elections-and-fencing.md) · [Lab](04-Distributed-Systems-Internals/labs/raft_election_and_fencing.py).
+- [ ] **4.5 Distributed Transactions, Sagas, and Outbox**: Explain when 2PC blocks, then compare split and atomic writes to a local outbox and replay a checkout with compensation. [Lesson](04-Distributed-Systems-Internals/4.5-distributed-transactions-and-outbox.md) · [Lab](04-Distributed-Systems-Internals/labs/saga_orchestrator_outbox.py).
+- [ ] **4.6 Level 4 Boss Fight (Spiral Capstone v4)**: Split the modeled order replicas, lose a reply, and verify that the same-key retry finds the original order. Compare a stale local lookup with refusing an unconfirmable strong lookup. [Lesson](04-Distributed-Systems-Internals/4.6-partitioned-orders-capstone.md) · [Lab](04-Distributed-Systems-Internals/labs/partitioned_orders.py).
+
+**Before Level 5:** Be able to say what the caller knows after a timeout, which operations the isolated side must refuse, and what the replicas must remember to make a retry safe.
 
 ---
 
