@@ -31,18 +31,15 @@ flowchart TD
 ---
 
 ## Level 0: Computer Science Foundations From Scratch (`00-CS-Foundations-From-Scratch/`)
-*Zero jargon assumed. If terms like "memory address", "pointer", "hash table", "binary tree", "kernel", or "socket" feel foggy, start here first.*
+*Core order: `0.1` through `0.5`. Each lesson has a ready-to-run experiment and one application question.*
 
-- [ ] **0.1 How a Computer Actually Runs Code (Bits, Bytes, CPU, RAM & Disk)**: What physically happens when you write `x = 42`? Memory addresses (house numbers), CPU registers (your hands), RAM (your workbench), and SSD (the warehouse).
-  - *Python Lab*: `0.1_memory_and_bytes.py` (Inspect raw bits, bytes, memory addresses with `id()`, and see contiguous arrays vs. scattered objects).
-- [ ] **0.2 What an Operating System Actually Does (Kernel, Processes, Threads & Syscalls)**: Why your Python script isn't allowed to touch the SSD or network card directly; the Restaurant Kitchen analogy for Processes vs. Threads vs. Event Loops.
-  - *Python Lab*: `0.2_processes_vs_threads.py` (Watch the OS create separate memory spaces for processes vs. shared memory for threads).
-- [ ] **0.3 The 4 Data Structures That Run the World (Arrays, Linked Lists, Hash Tables & Trees)**: Big-O notation in plain English ($O(1), O(\log N), O(N)$); how a Hash Function turns `"user_123"` into an instant array slot; how a Tree cuts 1,000,000 items into 20 steps.
-  - *Python Lab*: `0.3_data_structures_from_scratch.py` (Build a miniature Hash Table and Binary Search Tree from scratch and race them against a plain list scan).
-- [ ] **0.4 How Two Programs Talk Over a Wire (IP Addresses, Ports, Packets & Sockets)**: The Postal System analogy—IP address (building address), Port number (apartment number), Packet (envelope with max size), and Socket (the mailbox door).
-  - *Python Lab*: `0.4_first_socket_chat.py` (Send raw bytes between two functions using a real loopback socket).
-- [ ] **0.5 The Math of System Performance (Latency vs. Throughput, Averages vs. Percentiles $p50/p95/p99$)**: Why "average latency" lies when 1 out of 20 customers waits 10 seconds; what Throughput (highway lanes) vs. Latency (speed limit) really means.
-  - *Python Lab*: `0.5_percentiles_vs_averages.py` (Simulate a coffee shop queue and see why Average looks fine while $p99$ is a disaster).
+- [x] **0.1 How a Computer Actually Runs Code**: Explain working memory versus saved data, and predict how a byte format represents a number. [Lesson](00-CS-Foundations-From-Scratch/0.1-how-a-computer-runs-code.md) · [Lab](00-CS-Foundations-From-Scratch/labs/memory_and_bytes.py).
+- [ ] **0.2 Operating Systems, Processes, and Threads**: Predict which worker sees an update to a Python list. [Lesson](00-CS-Foundations-From-Scratch/0.2-operating-systems-processes-and-threads.md) · [Lab](00-CS-Foundations-From-Scratch/labs/processes_vs_threads.py).
+- [ ] **0.3 Data Structures and Lookup**: Choose how to find an order, based on ordering and what must be looked up. [Lesson](00-CS-Foundations-From-Scratch/0.3-data-structures-and-lookup.md) · [Lab](00-CS-Foundations-From-Scratch/labs/order_lookup.py).
+- [ ] **0.4 How Programs Talk**: Locate a program by address and port, then tell when a complete message has arrived. [Lesson](00-CS-Foundations-From-Scratch/0.4-how-programs-talk.md) · [Lab](00-CS-Foundations-From-Scratch/labs/order_message_framing.py).
+- [ ] **0.5 Latency, Throughput, and Percentiles**: Explain why equal completed throughput can hide very different waits. [Lesson](00-CS-Foundations-From-Scratch/0.5-latency-throughput-and-percentiles.md) · [Lab](00-CS-Foundations-From-Scratch/labs/order_queue_latency.py).
+
+**Before Level 1:** Trace an order ID from its bytes to the worker that handles it. Explain where the data lives, how an order is recognized, and where time can be spent waiting. Then move to `1.0`; there is no server or database to install for Level 0.
 
 ---
 
