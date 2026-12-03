@@ -1,8 +1,8 @@
 # [Module X.Y]: [Topic Title]
 
-> **Level**: [Level Name]
+> **Prerequisite**: [Link the relevant earlier lesson when needed]
 > **Lab Script**: [`labs/script_name.py`](labs/script_name.py)
-> **Core Question**: *[One-sentence question this technology/concept answers]*
+> **Core Outcome**: [One prediction, explanation, or decision the learner should be able to make]
 
 ---
 
@@ -19,9 +19,8 @@
 
 ---
 
-## 1. First-Principles Mental Model (The "Why")
-- **Physical / Hardware Bottleneck**: (CPU, RAM, Disk Seek, Network RTT, or Concurrency limit)
-- **Core Intuition**:
+## 1. First-Principles Mental Model
+- **Problem in the orders service**: [State the decision and what must be fast, correct, or recoverable.]
 
 ```mermaid
 flowchart LR
@@ -29,36 +28,31 @@ flowchart LR
 ```
 
 ### Comparison / Trade-Off Matrix
-| Dimension | Approach A | Approach B | Staff+ Verdict |
-| :--- | :--- | :--- | :--- |
-| **Latency ($p99$)** | | | |
-| **Throughput** | | | |
-| **Failure Mode** | | | |
+| Decision or property | Approach A | Approach B |
+| :--- | :--- | :--- |
+| [What changes?] | | |
 
 ---
 
-## 2. Under the Hood (OS / Network / Storage Internals)
-- **Step-by-Step Execution Path**:
-- **Critical Data Structures / Algorithms**:
+## 2. What Happens Under the Hood?
+- [Explain the minimum needed to predict the result. Name the assumptions.]
+- **Optional deep dive**: [Add a link only when it answers a follow-up question.]
 
 ---
 
-## 3. Empirical Results from Our Python Lab
-- **Lab File**: [`labs/script_name.py`](labs/script_name.py)
-- **Observed Metrics on Our Machine**:
-  - Metric 1:
-  - Metric 2:
-- **Why the Numbers Look Like This**:
+## 3. Python Lab
+- **Predict first:** [Ask what will change before presenting results.]
+- **Run:** [Workspace-root command using `.venv\Scripts\python.exe`.]
+- **Result:** [Show the measured or simulated comparison, label which it is, and explain why it occurred.]
 
 ---
 
-## 4. Socratic Challenge & Production Post-Mortem
-- **The Scenario**:
-- **My Diagnosis & Architecture Decision**:
-- **Staff+ Bar Raiser Critique & Production Failure Modes**:
+## 4. Socratic Challenge
+- **Scenario:** [Change one condition and ask the learner to apply the core outcome.]
+- **Learner answer and feedback:** Not yet recorded.
+- [If more practice is needed, save one unanswered follow-up here and leave the lesson pending.]
 
 ---
 
-## 5. Interview Cheat-Sheet (30-Second Soundbites)
-- **When to use this in an interview**:
-- **Red flags to avoid saying**:
+## 5. Takeaway and Next Step
+- [State the transferable decision and how the next core lesson uses it. Do not solve the pending exercise.]

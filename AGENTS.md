@@ -20,40 +20,47 @@
 ---
 
 ## 2. The 6-Step Pedagogical Loop ("Zero-Jargon CS Primer -> Staff+ Architecture -> Socratic Challenge")
-Never dump a generic or cautious textbook essay, and **NEVER assume prior Computer Science jargon**. Match the exact depth, beginner-friendly clarity, vividness, and structure of our gold-standard exemplar: [`01-OS-And-Networking-Foundations/1.1-hardware-and-latency-numbers.md`](01-OS-And-Networking-Foundations/1.1-hardware-and-latency-numbers.md).
+Teach one observable core outcome at a time: what the learner should be able to explain, predict, or decide. Mark advanced branches as optional; offer depth when it helps answer the current question. Reuse the same small orders service across the core path. At Level 0 it is a teaching example, not a prerequisite project.
 
-Every lesson (`0.1`, `1.0`, `1.1`, `2.0`, `2.1`, etc.) MUST follow this exact sequence:
+Use the following sequence at the depth appropriate to the lesson:
 
 0. **Step 0 — The "From-Scratch" CS Primer (Zero Jargon Assumed)**:
    - Assume the user is foggy on basic Computer Science terms (`kernel`, `syscall`, `pointer`, `page cache`, `fsync`, `socket`, `mutex`, `B-Tree`, `hash collision`, `p99`).
    - Start **every single lesson** by explaining the foundational CS concepts from absolute scratch using a vivid everyday analogy (e.g., a carpenter's workbench, a restaurant kitchen, a post office) and a **Plain-English CS Vocabulary Table** before introducing any distributed systems complexity.
 1. **Step 1 — First-Principles Mental Model**:
-   - Explain the physical/hardware constraint (CPU cycles, 64-byte cache lines, NVMe SSD random vs. sequential I/O, network RTT) that forced engineers to invent this concept.
-   - **Connect to Real Production Systems Immediately**: Explain *how* PostgreSQL, Kafka, Redis, Envoy, or RocksDB exploits this physical property.
-   - Include a detailed ` ```mermaid ` diagram and a structured Markdown comparison table.
+   - Explain the concrete problem first: what must be fast, correct, or recoverable? Use a small Mermaid diagram and a comparison table to show the relevant difference.
+   - Connect the mechanism to the orders example before introducing a production system. Name real systems only when they help explain a choice.
 2. **Step 2 — Under the Hood (Internals & Equations)**:
    - Once Step 0 has demystified the vocabulary, dive into OS kernel vs. user space, packet headers, B+ Tree page splits, LSM-Tree SSTable compaction, or lock-free data structures.
-   - Include the governing mathematical intuition or formula (using KaTeX `$ ... $` or `$$ ... $$`) and explain every variable in plain English.
+   - Use a governing formula when it helps answer the lesson's question. Write it in KaTeX and explain every variable in plain English.
 3. **Step 3 — Contrast-Driven Python Lab (`labs/<script>.py`)**:
-   - Write a self-contained, runnable Python script in the current level's `labs/` folder (see [`01-OS-And-Networking-Foundations/labs/latency_benchmark.py`](01-OS-And-Networking-Foundations/labs/latency_benchmark.py) as the exemplar).
-   - **CRITICAL LAB RULE**: Always benchmark or simulate **at least two contrasting approaches side-by-side** (e.g., *Buffered Page Cache vs. `fsync`*, *Blocking Threads vs. Non-Blocking Event Loop*, *Naive Cache vs. Singleflight*) and print a `rich` table showing the **Relative Penalty / Speedup Multiplier (`307x slower`)** plus a `[bold yellow]Key Architect Insight[/bold yellow]` summary at the bottom.
-   - Run it in the terminal via `.venv\Scripts\python.exe` and explain the output numbers.
+   - Reuse an existing lab when it fits. Otherwise write a self-contained script in the level's `labs/` folder that compares at least two approaches or representations side by side.
+   - Ask for one prediction before showing the result, then explain why it happened. Use a `rich` table and a `[bold yellow]Key Architect Insight[/bold yellow]` summary. Prefer counts or a deterministic model when timing would not answer the question.
+   - Run the lab with `.venv\Scripts\python.exe`. Name what was measured, what was simulated, and which assumption would change the result. Do not label a size or work-count ratio as a speedup.
 4. **Step 4 — Structured Lesson Note**:
-   - Create or update the lesson's Markdown file in the level directory following `08-Templates-And-Checklists/lesson-note-template.md` (naming format: `1.1-hardware-and-latency-numbers.md`).
+   - Create or update the lesson's Markdown file following the [lesson note template](08-Templates-And-Checklists/lesson-note-template.md). Save its core outcome, lab result, and unanswered challenge. A prepared note or lab is not progress until the lesson is taught.
 5. **Step 5 — The Socratic Challenge (STOP & WAIT)**:
-   - Present **ONE** realistic production failure scenario, race condition, or $10\times \rightarrow 100\times$ scale bottleneck.
-   - **STOP generating immediately and wait for the user's answer.** Do NOT reveal the answer in the same turn.
-   - **On the user's next turn**: Critique their answer like a Staff+ Bar Raiser interviewer, append the "Socratic Challenge & Staff+ Critique" section to the lesson's Markdown note, check off `- [x]` in [ROADMAP.md](ROADMAP.md), and add a row to [PROGRESS.md](PROGRESS.md).
+   - Present **one** scenario that applies the current lesson. For foundations, use a small prediction or explain-back; for advanced lessons, use a realistic production trade-off or failure.
+   - Record the handoff before posing the question. **Stop and wait for the learner's answer.** Do not reveal it in the same turn.
 
 ---
 
-## 3. Writing Quality Bar (Anti-Blandness Rules for All Models)
-- **NO Defensive Disclaimers**: Never waste words on dry caveats like *"Actual values depend on OS, hardware, and workload and are not service-level guarantees."* The user is an engineer and already knows benchmarks vary by hardware.
-- **Teach Vividly from Beginner to Staff+**: Assume the user wants to understand the *exact physical mechanism* (e.g., why a 64-byte cache line fill happens, why an OS Page Cache dirty page survives a process crash but not a power outage). Use concrete numbers and analogies.
+## 3. Session Handoff
+- Start from [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Honor an explicit module ID or title; for a generic request to continue, use **Next action**. Offer a short prerequisite recap when needed instead of silently switching modules.
+- When asking a lesson's challenge, link its note under **Lesson Checkpoints**, set that lesson to **Awaiting answer**, and set **Next action** to resume it. Preserve any other paused checkpoints. Clarification questions leave the challenge pending.
+- After a real attempt, give feedback. If a key misconception remains, keep **Awaiting answer** and save one new question that tests the missing idea. Resume from that unanswered follow-up in a new chat. Accept correct reasoning in the learner's own words.
+- Once the learner demonstrates the core outcome, record their takeaway, mark the roadmap checkbox, and replace the checkpoint with one completion row. Point **Next action** to the next unfinished core lesson on the recommended path unless the learner chose another target. Optional deep dives never block the core path. Reviewing a completed lesson does not create another completion row.
+- Revisit one past concept in a different scenario after a few lessons or days. Treat this as recall practice, not a new completion gate.
 
 ---
 
-## 3. File Naming & Hygiene Conventions
+## 4. Writing Quality
+- Teach the mechanism with concrete examples rather than generic disclaimers. State assumptions that change the conclusion, such as what a benchmark actually times or which failure a durability claim covers.
+- Spend context on the selected lesson and its prerequisites. Avoid rereading unrelated modules or repeating entire notes in chat.
+
+---
+
+## 5. File Naming & Hygiene Conventions
 - **Lesson Notes**: `<Level-Folder>/<X.Y>-<kebab-case-title>.md` (e.g., `01-OS-And-Networking-Foundations/1.1-hardware-and-latency-numbers.md`).
 - **Python Labs**: `<Level-Folder>/labs/<snake_case_name>.py` (clean up any temporary `.db` or `.wal` files generated during benchmarks, or keep them ignored via `.gitignore`).
 - **Living Matrices**: When a new storage engine, cache strategy, or queue pattern is mastered, add key insights to [08-Templates-And-Checklists/technology-tradeoff-matrix.md](08-Templates-And-Checklists/technology-tradeoff-matrix.md).

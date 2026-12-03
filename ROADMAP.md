@@ -1,31 +1,20 @@
 # Master System Design Roadmap: Zero to Staff+ & AI-Native Architect
 
-> **Philosophy**: Every distributed system is constrained by physical reality—CPU cycles, RAM bandwidth, Disk I/O seeks, and the speed of light in fiber-optic cables. We start at the metal (OS & Networking) and build upward to planetary-scale and AI-native systems.
->
-> **Hands-On Strategy (No Docker / AWS WorkSpaces Compatible)**: Every module pairs deep architectural theory + Mermaid diagrams with **pure-Python simulations** (`socket`, `asyncio`, `threading`, `sqlite3`, `hashlib`, etc.) so you build real muscle memory without needing containers.
+## Core Path and Deep Dives
 
----
+Start at `0.1`. Follow the core order listed for each level, using [PROGRESS.md](PROGRESS.md) to resume. A **Deep dive** or an optional subtopic is available when it answers a question; it is not a gate. Labs run on Windows with the workspace Python, without Docker.
 
-## Architecture of This Curriculum (Dual-Track: Bottom-Up Physics + Evolving System)
-
-> **Why Most Roadmaps Fail**: Pure bottom-up roadmaps cause "theory fatigue" because you wait months before designing a full system. Pure top-down roadmaps teach you to memorize boxes (`Client -> LB -> Service -> Redis -> DB`) without understanding *why* they break.
->
-> **Our Revision (The "Spiral Capstone" Method)**: At the end of **every single level**, we apply what we just learned to evolve a real system from **100 users on 1 box $\rightarrow$ 100M global users**, plus a **Level Boss Fight (Mini Mock Interview)**.
+**One evolving project:** Start with a shop that records an order and looks it up. In Level 0, the order is an example in small labs. Build the first HTTP service in `1.4`, then keep improving that same service. At each capstone, state what the service promises, choose a workload, measure the simplest version, and justify one change. Practice the [interview framework](08-Templates-And-Checklists/45-min-interview-framework.md) untimed from the first service.
 
 ```mermaid
 flowchart TD
-    L0[Level 0: CS Foundations From Absolute Scratch] --> L1[Level 1: OS, Hardware & Networking Physics]
-    L1 --> C1([Capstone v1: Single-Node 10k RPS Server])
-    C1 --> L2[Level 2: Storage Engines, OLTP & OLAP Internals]
-    L2 --> C2([Capstone v2: Sharded, Replicated & Analytical Data Layer])
-    C2 --> L3[Level 3: Distributed Building Blocks & Microservices]
-    L3 --> C3([Capstone v3: Cached, Rate-Limited, Event-Driven Architecture])
-    C3 --> L4[Level 4: Distributed Systems Theory, Clocks & Consensus]
-    L4 --> C4([Capstone v4: Partition-Tolerant, Strongly Consistent Core])
-    C4 --> L5[Level 5: Production SRE, Stream Processing & FinOps]
-    L5 --> L6[Level 6: Classic FAANG & Staff+ Case Studies]
-    L6 --> L7[Level 7: Modern AI-Native System Design 2026+]
-    L7 --> L8[Level 8: Templates, Trade-off Matrices & Mock Interviews]
+  L0[Level 0: Trace an order from bytes to response] --> L1[Level 1: One HTTP orders service]
+  L1 --> L2[Level 2: Save orders and test retries in SQLite]
+  L2 --> L3[Level 3: Address a measured bottleneck]
+  L3 --> L4[Level 4: Reason about correctness during failures]
+  L4 --> L5[Level 5: Operate and recover the service]
+  L5 --> L6[Level 6: Apply the method to case studies]
+  L5 -.-> L7[Level 7: AI systems specialization]
 ```
 
 ---
@@ -111,21 +100,22 @@ flowchart TD
 ## Level 5: Production Architecture, Stream Processing, SRE & FinOps (`05-Production-And-SRE/`)
 *What separates textbook diagrams from systems that survive Black Friday and don't bankrupt the company.*
 
-- [ ] **5.0 CS Primer for Level 5 (From Scratch)**: Probability of Failure (why 99.9% uptime across 50 microservices equals 95% uptime), Exponential growth (retry storms), and Cryptography basics (Symmetric AES vs. Asymmetric Public/Private Keys vs. Hashing).
-  - *Python Lab*: `5.0_crypto_and_reliability_math.py` (Benchmark hashing vs. AES encryption vs. RSA signing and simulate compound microservice failure probabilities).
+- [ ] **5.0 CS Primer for Level 5 (From Scratch)**: A path that needs all 50 independent services with 99.9% availability each has joint availability of $0.999^{50} \approx 95.12\%$. Test what happens with shared failures or a fallback. Estimate how retry limits compose across layers.
 - [ ] **5.1 Resiliency & Metastable Failures**: Circuit Breakers, Exponential Backoff with Full Jitter, Bulkheads, Adaptive Load Shedding, Graceful Degradation, and Retry Storms.
   - *Python Lab*: `circuit_breaker_jitter.py` (Simulate a cascading retry storm and fix it with an adaptive Circuit Breaker + Full Jitter).
-- [ ] **5.2 Real-Time Stream Processing Architecture**: Flink/Kafka Streams internals—Event Time vs. Processing Time, Watermarks (handling late-arriving data), Tumbling/Sliding/Session Windows, and Exactly-Once Processing.
+- [ ] **5.2 Real-Time Stream Processing Architecture** (**Deep dive**): Flink/Kafka Streams internals, event time vs. processing time, watermarks, window types, and the scope of exactly-once processing.
   - *Python Lab*: `stream_window_watermarks.py` (Build an event-time tumbling window aggregator with watermarks and late-event side outputs).
-- [ ] **5.3 Observability at Scale**: The Three Pillars (Metrics, Structured Logs, Distributed Tracing via OpenTelemetry), RED/USE methods, Tail Latency ($p95, p99, p99.9$), HDR Histograms, and Coordinated Omission.
-- [ ] **5.4 Multi-Region High Availability, Zero-Downtime Migrations & Cell Architecture**: Active-Passive vs. Active-Active multi-region, RPO vs. RTO, **Cell-Based Architecture & Shuffle Sharding** (combinatorial blast-radius isolation), and Dual-Write Zero-Downtime DB Migrations.
-  - *Python Lab*: `shuffle_sharding_simulator.py` (Prove mathematically and empirically how Shuffle Sharding reduces noisy-neighbor blast radius from 25% of customers down to <0.5%).
+- [ ] **5.3 Observability at Scale**: Build on the request rate, errors, and latency recorded in `1.6`. Set a target tied to users, then use logs, metrics, and traces to diagnose a known failure. Deep dive: RED/USE, tail sampling, HDR histograms, and coordinated omission.
+- [ ] **5.4 Multi-Region Recovery, Migrations & Cell Architecture**: Compare active-passive and active-active, and define recovery time and tolerated data loss. Plan how to backfill, check, switch, and roll back a database migration. Deep dive: cell isolation and shuffle sharding.
+  - *Planned lab*: Model how many tenants are affected by specified worker failures under two placement strategies. Vary worker and group counts instead of promising a fixed reduction.
 - [ ] **5.5 Cloud FinOps & Security Architecture**: Why NAT Gateways, cross-AZ data transfer, and S3 request costs silently kill startups; Tiered Storage; API Gateway Auth (JWT vs. Opaque Tokens), mTLS, DDoS mitigation, and Envelope Encryption (KMS).
+
+**Level 5 checkpoint:** Diagnose one injected failure in the orders service using an observed symptom. State how to recover, how to check recovery, and what the recovery costs.
 
 ---
 
 ## Level 6: Classic FAANG & Staff+ Case Studies (`06-Classic-Case-Studies/`)
-*Applying Levels 1–5 to end-to-end systems using the 45-minute Staff+ interview framework.*
+*Apply the reasoning from the core path to unfamiliar systems. Use small untimed design sketches earlier; use the full interview framework here after you have practiced explaining your own decisions.*
 
 - [ ] **6.1 Read-Heavy & Edge Systems**: URL Shortener (TinyURL) & Pastebin; Global Content Delivery Network (CDN).
 - [ ] **6.2 Social & Fan-Out Systems**: Twitter/X News Feed (Push vs. Pull vs. Hybrid fan-out for celebrities).
@@ -138,7 +128,7 @@ flowchart TD
 ---
 
 ## Level 7: Modern AI-Native System Design (2026+) (`07-AI-Native-System-Design/`)
-*The new frontier of Staff+ System Design interviews and production engineering.*
+*Specialization after the core path. After `7.0`, start with a small serving or retrieval baseline and define how to measure its quality, latency, and cost. Deep inference and index internals are choices, not prerequisites for every AI design.*
 
 - [ ] **7.0 CS & Math Primer for AI Systems (From Scratch)**: What is a Token, what is a Vector/Embedding (turning meaning into a list of numbers / GPS coordinates in meaning-space), Dot Product / Cosine Similarity, and Matrix Multiplication on GPUs vs. CPUs.
   - *Python Lab*: `7.0_vectors_and_embeddings_from_scratch.py` (Plot word vectors in 3D/ND using `numpy` and find similar meanings with 5 lines of math).
@@ -153,6 +143,8 @@ flowchart TD
 ---
 
 ## Level 8: Templates, Trade-off Matrices & Mock Interviews (`08-Templates-And-Checklists/`)
+*Reference materials available from the first design; not another prerequisite level.*
+
 - `45-min-interview-framework.md`: Your repeatable step-by-step blueprint for any design question.
 - `latency-and-capacity-cheatsheet.md`: Powers of 2, latency numbers, QPS-to-storage formulas.
 - `technology-tradeoff-matrix.md`: When to choose X over Y (Kafka vs. RabbitMQ, Postgres vs. Cassandra, Redis vs. Memcached).

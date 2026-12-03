@@ -31,5 +31,5 @@
 | Pattern | How It Works | Pros | Cons / Failure Mode |
 | :--- | :--- | :--- | :--- |
 | **Cache-Aside (Lazy Loading)** | App checks Cache; on miss, reads DB and populates Cache. Writes go to DB then *invalidate* (delete) Cache. | Resilient to cache failure; only caches requested data. | Cold-start latency; **Cache Stampede** on hot key expiry; subtle race condition if `Write` happens instead of `Delete`. |
-| **Read/Write-Through** | App talks to Cache as main store; Cache synchronously writes to DB. | Cache is always consistent with DB; no cold reads after write. | Higher write latency (2 synchronous hops); caches data that may never be read again. |
+| **Read/Write-Through** | The cache reads from the DB on a miss. Writes through the cache update the DB before acknowledging success. | Can keep recently written values warm and centralize the cache policy. | Adds synchronous write work. A DB update followed by a failed cache update, or a writer that bypasses the cache, can leave stale values. |
 | **Write-Behind (Write-Back)** | App writes *only* to Cache; Cache flushes asynchronously in batches to DB. | **Extreme write throughput** & write coalescing (e.g., like/view counters). | **Data loss risk** if cache node crashes before flushing to DB. |

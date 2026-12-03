@@ -1,12 +1,11 @@
 ---
 name: learn-topic
-description: "Learn a System Design topic using First Principles, Internals, Python Lab, and a Socratic Challenge."
+description: "Teach or resume a system design lesson by module ID or topic, starting from computer science basics."
 disable-model-invocation: true
 ---
-Look up the requested topic number or name in [ROADMAP.md](../../ROADMAP.md), [PROGRESS.md](../../PROGRESS.md), and [AGENTS.md](../../AGENTS.md). Match the exact beginner-to-Staff+ clarity, depth, and vividness of our gold-standard exemplar ([01-OS-And-Networking-Foundations/1.1-hardware-and-latency-numbers.md](../../01-OS-And-Networking-Foundations/1.1-hardware-and-latency-numbers.md)):
-0. **Zero-Jargon CS Primer (From Scratch)**: Never assume CS jargon! First explain every underlying Computer Science term in plain English using a concrete everyday analogy and a CS Vocabulary Table.
-1. **First-Principles Mental Model**: Why it exists, what hardware/network bottleneck it solves, how real systems (Postgres/Kafka/Redis/Envoy) use it, a detailed ` ```mermaid ` diagram, and a comparison matrix. Zero dry disclaimers!
-2. **Under the Hood (Internals)**: Concrete OS, network, or storage engine mechanics + governing equations in KaTeX (`$$`).
-3. **Contrast-Driven Python Lab (No Docker)**: Create a runnable Python script in the module's `labs/` folder that compares at least two contrasting designs side-by-side (e.g., naive vs. optimized) using `rich` tables with relative speedup/penalty multipliers, and run it with `.venv\Scripts\python.exe`.
-4. **Create/Update Note**: Document the core concepts cleanly in the module's Markdown file structured according to [08-Templates-And-Checklists/lesson-note-template.md](../../08-Templates-And-Checklists/lesson-note-template.md).
-5. **The Socratic Challenge**: End with ONE realistic production failure scenario or 100x scale bottleneck question. **Stop and wait for my response** before critiquing, logging the takeaway in [PROGRESS.md](../../PROGRESS.md) and [ROADMAP.md](../../ROADMAP.md), and completing the lesson.
+Use the lesson loop in [AGENTS.md](../../../AGENTS.md) and the [lesson note template](../../../08-Templates-And-Checklists/lesson-note-template.md). Keep your reading to the requested module and its prerequisites as needed.
+
+- **Choose:** Honor an explicit module ID or topic from [ROADMAP.md](../../../ROADMAP.md). With no topic or `continue`, follow **Next action** in [PROGRESS.md](../../../PROGRESS.md).
+- **Prepare the note:** Reuse the prepared note and lab when present. Teach one observable core outcome in the note, starting with Step 0. Put the prediction before the lab results, save one unanswered application question, and record where to resume before sharing the note.
+- **Keep chat brief:** Do not reproduce or summarize the lesson, diagrams, code, or lab output in chat. Give a clickable link to the lesson note, ask the learner to read it in the workspace before answering, and end with the single saved challenge. Use later replies for targeted clarifications and feedback, not a recap of the lesson.
+- **Resume:** For **Awaiting answer**, use the latest unanswered question saved in the note. Clarify or critique without marking completion until the learner demonstrates the core outcome. If a misconception remains, follow the single-question handoff in AGENTS.md.
