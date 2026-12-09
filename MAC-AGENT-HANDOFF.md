@@ -49,12 +49,14 @@ Record the starting commit, macOS version, reported architecture, Python and SQL
 
 | Check | Status | Observed evidence |
 | :--- | :--- | :--- |
-| Core preflight | Not run | |
-| Clean Mac setup and `pip check` | Not run | |
-| Worker visibility | Not run | |
-| SQLite WAL | Not run | |
-| SQLite API contract | Not run | |
-| Loopback comparison | Not run | |
-| Cache capstone | Not run | |
+| Core preflight | PASS | Starting commit `ee604d5c4633ca12d9979a31744dc46e87c72017`; macOS `26.6` reported `Darwin arm64`. Python `3.14.11`, SQLite `3.50.4`, and the workspace `.venv/bin/python` passed the core profile with all prerequisites available. |
+| Clean Mac setup and `pip check` | PASS | A fresh `.venv` was created and `requirements.txt` was installed. `pip check` reported `No broken requirements found.` Native Python 3.14.11 was obtained from the official macOS package. |
+| Worker visibility | PASS | The thread worker reported 2 and changed the original list from 1 to 2. The spawned process reported 2 for its copy and left the original list at 1. |
+| SQLite WAL | PASS | The competing writer returned `SQLITE_BUSY`. The reader observed quantity `1` before the commit and quantity `2` after ending its old snapshot. After rollback, quantity remained `2` with 1 order. |
+| SQLite API contract | PASS | Reopening retained order 50. A retry for the original key with surrounding spaces returned `201` for order 51. Changed quantity returned `409` with the original unchanged. Final state: 52 orders and 2 retry keys. |
+| Loopback comparison | PASS | Memory and SQLite each completed 100 requests with 0 unexpected replies. Fresh-app lookup changed memory from `200` to `404` and kept SQLite at `200`. SQLite reopening retry returned `201` for order 51; changed input returned `409`. |
+| Cache capstone | PASS | Both cache paths completed 100 replies. Origin calls dropped from 100 to 6. After correction, stale, direct, and refetched quantities were `1`, `3`, and `3`. |
 
-Summarize any changes and open blockers. Run `git diff --check` and leave the report and any fixes on the validation branch. **Do not push or merge.** The owner will push the branch for review.
+## Summary
+
+No repository code fix was needed. The Mac report was completed on `macos-validation` at starting commit `ee604d5c4633ca12d9979a31744dc46e87c72017`. A fresh `.venv` was created from native Python 3.14.11 and core requirements were installed. Lab commands using `PYTHONPATH` to the fresh `.venv` site-packages passed; this explicit path was needed during validation despite normal direct `rich` imports also succeeding. `pip check` and `git diff --check` pass. The branch was not pushed or merged until this report update is complete.
