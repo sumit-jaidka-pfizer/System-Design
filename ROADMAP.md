@@ -28,12 +28,12 @@ flowchart TD
 - [ ] **0.4 How Programs Talk**: Locate a program by address and port, then tell when a complete message has arrived. [Lesson](00-CS-Foundations-From-Scratch/0.4-how-programs-talk.md) · [Lab](00-CS-Foundations-From-Scratch/labs/order_message_framing.py).
 - [ ] **0.5 Latency, Throughput, and Percentiles**: Explain why equal completed throughput can hide very different waits. [Lesson](00-CS-Foundations-From-Scratch/0.5-latency-throughput-and-percentiles.md) · [Lab](00-CS-Foundations-From-Scratch/labs/order_queue_latency.py).
 
-**Before Level 1:** Trace an order ID from its bytes to the worker that handles it. Explain where the data lives, how an order is recognized, and where time can be spent waiting. Then move to `1.0`; there is no server or database to install for Level 0.
+**Before Level 1:** Trace an order ID from its bytes to the worker that handles it, then try the [five-minute debugging self-check](00-CS-Foundations-From-Scratch/README.md#before-level-1-diagnose-a-stuck-lookup). Continue with `1.0`; there is no server or database to install for Level 0.
 
 ---
 
 ## Level 1: OS, Hardware & Networking Physics (`01-OS-And-Networking-Foundations/`)
-*Core order: `1.0`, `1.1`, `1.4`, `1.2`, `1.3`, `1.5`, `1.6`. Use the connection from `0.4` to build one small service before going deeper into its OS and network behavior.*
+*Core order: `1.0`, `1.1`, `1.4`, `1.2`, `1.3`, `1.5`, `1.6`. Start with the [Level 1 guide](01-OS-And-Networking-Foundations/README.md). Use the connection from `0.4` to build one small service before going deeper into its OS and network behavior.*
 
 - [ ] **1.0 CPU Cache, Memory, and I/O Primer**: Separate CPU cache lines from the OS page cache and predict how access order affects locality. [Lesson](01-OS-And-Networking-Foundations/1.0-cache-and-io-primer.md) · [Lab](01-OS-And-Networking-Foundations/labs/cache_and_io_primer.py).
 - [ ] **1.1 Hardware & Latency Numbers Every Architect Must Know**: Measure several boundaries, including cached file writes versus `fsync`, and use the evidence to decide what to investigate. [Lesson](01-OS-And-Networking-Foundations/1.1-hardware-and-latency-numbers.md) · [Lab](01-OS-And-Networking-Foundations/labs/latency_benchmark.py).
@@ -43,12 +43,12 @@ flowchart TD
 - [ ] **1.5 DNS and Cache Lifetime**: Predict when a cached address changes after the source moves. [Lesson](01-OS-And-Networking-Foundations/1.5-dns-and-cache-lifetime.md) · [Lab](01-OS-And-Networking-Foundations/labs/dns_cache_ttl.py). Deep dive: Anycast, BGP, and Geo-DNS.
 - [ ] **1.6 Level 1 Boss Fight (Spiral Capstone v1)**: Measure the same orders API over loopback HTTP and repeat a lookup after starting a fresh instance. [Lesson](01-OS-And-Networking-Foundations/1.6-orders-service-capstone.md) · [Lab](01-OS-And-Networking-Foundations/labs/orders_baseline.py).
 
-**Before Level 2:** Explain what `201 Created` establishes and why it does not promise recovery across launches in this version. Keep the two HTTP routes and compare the same workload when adding SQLite storage.
+**Before Level 2:** [Save the baseline](01-OS-And-Networking-Foundations/README.md#before-level-2-save-the-baseline). Explain what `201 Created` establishes and why it does not promise recovery across launches in this version. Keep the two HTTP routes and compare the same workload when adding SQLite storage.
 
 ---
 
 ## Level 2: Data & Storage Engine Internals (`02-Storage-Engines-And-Databases/`)
-*Core order: `2.0`, `2.2`, `2.3`, `2.4`, `2.6`. Learn to model and query the orders before studying an engine's implementation. Take `2.1` or `2.5` after `2.2` when the related questions arise.*
+*Core order: `2.0`, `2.2`, `2.3`, `2.4`, `2.6`. Start with the [Level 2 guide](02-Storage-Engines-And-Databases/README.md). Learn to model and query the orders before studying an engine's implementation. Take `2.1` or `2.5` after `2.2` when the related questions arise.*
 
 - [ ] **2.0 Tables, Queries, and Keys**: Model the existing `id`, `item`, and `quantity` fields in SQLite. Separate constraint checks from access paths. [Lesson](02-Storage-Engines-And-Databases/2.0-tables-queries-and-keys.md) · [Lab](02-Storage-Engines-And-Databases/labs/orders_tables.py).
 - [ ] **2.2 Transactions and Isolation**: Use two real SQLite WAL connections to see snapshot reads, writer contention, and rollback. Other systems' isolation modes are a separate comparison. [Lesson](02-Storage-Engines-And-Databases/2.2-transactions-and-isolation.md) · [Lab](02-Storage-Engines-And-Databases/labs/sqlite_wal_transactions.py).
@@ -61,7 +61,7 @@ flowchart TD
 - [ ] **2.1 Pages, Logs, and Sorted Runs** (**Deep dive**): Model page updates, sorted-run writes, and compaction while holding the logical changes fixed. [Lesson](02-Storage-Engines-And-Databases/2.1-pages-logs-and-sorted-runs.md) · [Lab](02-Storage-Engines-And-Databases/labs/page_updates_vs_runs.py).
 - [ ] **2.5 Orders and Analytics** (**Deep dive**): Compare the same point lookup and report in SQLite and DuckDB, and decide when separate reporting is worth the freshness cost. [Lesson](02-Storage-Engines-And-Databases/2.5-orders-and-analytics.md) · [Lab](02-Storage-Engines-And-Databases/labs/orders_analytics.py).
 
-**Before Level 3:** Be able to explain why an order and its request key commit together, and show how you would measure a slow read or a burst against the existing SQLite service before changing the design.
+**Before Level 3:** [Keep the SQLite baseline](02-Storage-Engines-And-Databases/README.md#before-level-3-keep-the-sqlite-baseline). Be able to explain why an order and its request key commit together, and show how you would measure a slow read or a burst against the existing SQLite service before changing the design.
 
 ---
 
@@ -79,6 +79,8 @@ flowchart TD
 ### Optional Deep Dive
 
 - [ ] **3.5 Unique ID Generators**: After `3.4`, compare UUIDv4, UUIDv7, SQLite-assigned IDs, and a Snowflake-style model. Test ordering, duplicate worker numbers, and clock setback. [Lesson](03-Distributed-Building-Blocks/3.5-unique-id-generators.md) · [Lab](03-Distributed-Building-Blocks/labs/order_id_generators.py).
+
+**Before Level 4:** [Record the trade-off](03-Distributed-Building-Blocks/README.md#before-level-4-record-the-trade-off). Explain which work the cache removed and what a lookup could return after an update.
 
 ---
 
