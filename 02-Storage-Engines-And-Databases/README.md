@@ -6,25 +6,15 @@ Start at [2.0, Tables, Queries, and Keys](2.0-tables-queries-and-keys.md), or us
 
 ## Run the Labs
 
-Run the commands from the repository root, the folder containing [ROADMAP.md](../ROADMAP.md), in PowerShell. Use the existing `.venv` if it is set up. If `.venv` is missing, create it using Python 3.14 and the Windows `py` launcher:
+Use the [core setup](../README.md#local-environment-setup) from the repository root. SQLite comes with Python; you don't need a database server. Use the analytics profile only for the optional DuckDB comparison.
 
-```powershell
-py -3.14 -m venv .venv
+Start with the table lesson on macOS:
+
+```sh
+.venv/bin/python 02-Storage-Engines-And-Databases/labs/orders_tables.py
 ```
 
-If the core lab packages are missing, install them in `.venv`. These are the same packages used in Level 1:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install rich fastapi httpx uvicorn 'pydantic>=2'
-```
-
-SQLite comes with Python; you do not need a database server or Docker. Install DuckDB only to run the optional analytics lab:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install duckdb
-```
-
-Start with the three fields in the table lesson:
+Or on Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe .\02-Storage-Engines-And-Databases\labs\orders_tables.py
@@ -67,46 +57,25 @@ Start with [3.0, Routing, Queues, and Pub/Sub](../03-Distributed-Building-Blocks
 
 ### Optional: Measure Before Scaling
 
-Measure the SQLite service over real loopback HTTP. In one PowerShell terminal, start it with a **new database path** using the [capstone's server command](2.6-sqlite-orders-capstone.md#optional-try-a-stop-and-restart-over-loopback). Skip the sample client calls so the database starts empty. If you change the server port, change it in `$base` below.
+Run the [shared loopback benchmark](../01-OS-And-Networking-Foundations/labs/orders_baseline.py) from the repository root. It starts and stops each app for you, picks free loopback ports, and removes the temporary SQLite file at the end. No separate server terminal is needed.
 
-In a second terminal, run 50 create/read pairs with one request in flight. Each create sends the same notebook order, and each lookup uses the ID just returned by the service:
+**macOS:**
 
-```powershell
-& {
-    $base = 'http://127.0.0.1:8000'
-    $body = '{"item":"notebook","quantity":1}'
-    $latencies = @()
-
-    foreach ($expectedId in 1..50) {
-        $request = @{ Method = 'Post'; Uri = "$base/orders"; ContentType = 'application/json'; Body = $body }
-        foreach ($expectedStatus in 201, 200) {
-            if ($expectedStatus -eq 200) {
-                $request = @{ Method = 'Get'; Uri = "$base/orders/$($order.id)" }
-            }
-            $timer = [System.Diagnostics.Stopwatch]::StartNew()
-            $reply = Invoke-WebRequest @request -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
-            $elapsedMs = $timer.Elapsed.TotalMilliseconds
-            $order = $reply.Content | ConvertFrom-Json -ErrorAction Stop
-            if ($reply.StatusCode -ne $expectedStatus -or $order.id -ne $expectedId -or
-                $order.item -cne 'notebook' -or $order.quantity -ne 1) {
-                throw "Expected HTTP $expectedStatus and notebook order $expectedId; received HTTP $($reply.StatusCode) and $($reply.Content)."
-            }
-            $latencies += $elapsedMs
-        }
-    }
-
-    $sorted = @($latencies | Sort-Object)
-    if ($sorted.Count -ne 100) { throw 'The workload did not complete all 100 requests.' }
-    [pscustomobject]@{
-        Requests          = $sorted.Count
-        UnexpectedReplies = 0
-        P50Ms             = [math]::Round($sorted[49], 3)
-        P99Ms             = [math]::Round($sorted[98], 3)
-    }
-}
+```sh
+.venv/bin/python 01-OS-And-Networking-Foundations/labs/orders_baseline.py --compare-sqlite
 ```
 
-Save the output with the request mix and concurrency. The timer covers the PowerShell client's HTTP call, not the checks afterward. `P50Ms` and `P99Ms` are the 50th and 99th sorted times across both routes. If a reply or call fails, record the error; the run stops instead of reporting partial percentiles. Use the same client and a fresh database for a repeat. These timings describe this workload, not server capacity, and you can't subtract the Level 1 HTTPX timings to isolate the cost of SQLite. Stop the server with `Ctrl+C` when done.
+**Windows:**
+
+```powershell
+.\.venv\Scripts\python.exe .\01-OS-And-Networking-Foundations\labs\orders_baseline.py --compare-sqlite
+```
+
+Each app gets 50 create/read pairs from the same HTTPX client setup, one request at a time. Save the completion rate and p50/p99 alongside the workload. The call timer ends when the full HTTP response is received; the workload timer also includes the checks between calls. The lab fails the run on a reply mismatch rather than reporting partial results.
+
+Record the untimed checks separately: after reopening, a fresh in-memory app returns `404` for the last order; the SQLite app returns `200` with the same order. SQLite also returns the original order for a same-key retry and `409` if the input changes.
+
+This compares two **complete local API paths** in a fixed run order, not the isolated cost of a database write or server capacity under load. Use it as a reference for future comparisons on the same host; the Level 3 cache exercise counts source calls with a different, in-process workload.
 
 ### Optional: Where Is the Write Waiting?
 

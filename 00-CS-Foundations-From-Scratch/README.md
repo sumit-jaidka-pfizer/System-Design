@@ -6,19 +6,15 @@ Start at [0.1, How a Computer Actually Runs Code](0.1-how-a-computer-runs-code.m
 
 ## Run The Labs
 
-Use PowerShell from the repository root, the folder containing [ROADMAP.md](../ROADMAP.md). If the workspace's `.venv` already has Rich, skip to the first lab. If `.venv` is missing, create it using Python 3.14 and the Windows `py` launcher:
+Use the [starter setup](../README.md#local-environment-setup) from the repository root. These labs only need Python and Rich.
 
-```powershell
-py -3.14 -m venv .venv
+Run the first lab on macOS:
+
+```sh
+.venv/bin/python 00-CS-Foundations-From-Scratch/labs/memory_and_bytes.py
 ```
 
-If Rich is missing from `.venv`, install it there. It's the only third-party package these labs need:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install rich
-```
-
-Run the first lab with:
+Or on Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe .\00-CS-Foundations-From-Scratch\labs\memory_and_bytes.py

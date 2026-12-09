@@ -6,19 +6,15 @@ Start at [3.0, Routing, Queues, and Pub/Sub](3.0-routing-queues-and-pub-sub.md),
 
 ## Run the Labs
 
-Run the commands from the repository root, the folder containing [ROADMAP.md](../ROADMAP.md), in PowerShell. Use the existing `.venv` if it is set up. If `.venv` is missing, create it using Python 3.14 and the Windows `py` launcher:
+Use the [core setup](../README.md#local-environment-setup) from the repository root. `fakeredis` lets the cold-burst lab use a cache without a Redis server. No external database or broker is needed.
 
-```powershell
-py -3.14 -m venv .venv
+Start with the routing model on macOS:
+
+```sh
+.venv/bin/python 03-Distributed-Building-Blocks/labs/worker_routing.py
 ```
 
-If the lab packages are missing, install them in `.venv`. `fakeredis` lets the cold-burst lab use a cache without a Redis server:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install rich fastapi httpx uvicorn fakeredis 'pydantic>=2'
-```
-
-No Docker, Redis server, or message broker is needed. The labs use models, in-process HTTP, and temporary SQLite databases. Start with:
+Or on Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe .\03-Distributed-Building-Blocks\labs\worker_routing.py
@@ -43,6 +39,8 @@ After `3.4`, take [3.5, Unique ID Generators](3.5-unique-id-generators.md) when 
 ## Put It Together: Fewer Origin Reads, One Stale Copy
 
 The [capstone](3.7-orders-service-capstone.md) uses the same SQLite app for both runs. The caller makes 80 lookups for order `1`, 16 for order `2`, and four for missing order `99`. Each lookup needs the order or a not-found reply, so deferring work to a background queue isn't the change being tested.
+
+This is an in-process comparison of source calls. The [Level 2 loopback benchmark](../02-Storage-Engines-And-Databases/README.md#optional-measure-before-scaling) measures a different request mix over real HTTP; don't compare the two timing tables as a cache speedup.
 
 1. **Count the repeated work.** Without a cache, all 100 `GET` requests reach the SQLite-backed app.
 2. **Change only the read path.** Start with an empty cache that stores successful replies. One request per existing ID fills its entry. The four `404` replies aren't cached, so those requests still reach the app. The caller gets the same 100 replies, but the read path sends only six `GET` requests to the app.

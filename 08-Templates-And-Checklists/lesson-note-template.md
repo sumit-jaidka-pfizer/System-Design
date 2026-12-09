@@ -42,8 +42,8 @@ flowchart LR
 
 ## 3. Python Lab
 - **Predict first:** [Ask what will change before presenting results.]
-- **Run:** [Workspace-root command using `.venv\Scripts\python.exe`.]
-- **Result:** [Show the measured or simulated comparison, label which it is, and explain why it occurred.]
+- **Run:** Give a workspace-root command using the interpreter in the [setup guide](../README.md#local-environment-setup). Label any opt-in requirements.
+- **Result:** [Label the comparison as a model, a local observation, or a real-service integration. Explain what it does and does not establish.]
 
 ---
 

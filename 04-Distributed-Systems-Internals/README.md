@@ -4,14 +4,15 @@ Start with the same orders service. A caller can retry an order already saved in
 
 ## Run the Labs
 
-From the repository root in PowerShell, use the existing `.venv`. On a fresh checkout with Python 3.14 and the Windows `py` launcher installed:
+Use the [starter setup](../README.md#local-environment-setup) from the repository root. Rich is the only extra dependency. SQLite comes with Python; no distributed cluster is needed.
 
-```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install rich
+Start on macOS:
+
+```sh
+.venv/bin/python 04-Distributed-Systems-Internals/labs/order_state_and_majorities.py
 ```
 
-Rich is the only extra dependency for Level 4. SQLite comes with Python. The labs use small models or temporary files; no Docker, database server, or distributed cluster is needed.
+Or on Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe .\04-Distributed-Systems-Internals\labs\order_state_and_majorities.py

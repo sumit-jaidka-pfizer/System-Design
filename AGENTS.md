@@ -5,17 +5,10 @@
 
 ---
 
-## 1. Environment & Execution Constraints (CRITICAL)
-1. **OS & Shell**: Windows running **Windows PowerShell 5.1** inside an AWS WorkSpace.
-   - **NEVER use `&&`** to chain commands in terminal calls (PowerShell 5.1 will fail with a parser error). Always use semicolons `;` to chain commands.
-2. **No Docker / Virtualization**: Docker and VMs cannot run inside this AWS WorkSpace. Never suggest `docker-compose` or `docker run`.
-3. **Pre-Configured Python 3.14 Virtual Environment**:
-   - Always execute Python scripts using `.venv\Scripts\python.exe` (already configured in `.vscode/settings.json`).
-   - Pre-installed stack in `.venv`:
-     - **Databases/Storage**: `sqlite3` (stdlib WAL/B-Tree), `aiosqlite`, `sqlalchemy`, `duckdb` (embedded columnar OLAP).
-     - **Caching/Redis**: `redis`, `fakeredis` (full in-memory Redis server emulation without a daemon).
-     - **Networking/APIs**: `fastapi`, `uvicorn`, `httpx`, `aiohttp`, `websockets`, `pydantic`.
-     - **Observability/UI/Math/Crypto**: `rich` (use this for beautiful terminal benchmark tables!), `psutil`, `numpy`, `pyjwt`, `cryptography`.
+## 1. Environment and Execution
+1. **Use the actual execution host.** Follow the [setup guide](README.md#local-environment-setup) for native Apple Silicon macOS or Windows/AWS WorkSpaces. Use `.venv/bin/python` on macOS and `.venv\Scripts\python.exe` in Windows PowerShell 5.1. Don't use `&&` in PowerShell 5.1.
+2. **Use the repo's Python 3.14 environment.** Check the dependencies for the requested lab instead of assuming they are preinstalled. Report missing prerequisites; do not install or upgrade packages or system services without the learner's approval.
+3. **Keep the core service-free.** Core labs need no external daemon, cloud account, or virtualization. An optional real-service integration must say what it demonstrates beyond the core lab. Use loopback and disposable state by default, document readiness and cleanup, and never silently substitute a model for a missing service.
 
 ---
 
@@ -36,7 +29,7 @@ Use the following sequence at the depth appropriate to the lesson:
 3. **Step 3 — Contrast-Driven Python Lab (`labs/<script>.py`)**:
    - Reuse an existing lab when it fits. Otherwise write a self-contained script in the level's `labs/` folder that compares at least two approaches or representations side by side.
    - Ask for one prediction before showing the result, then explain why it happened. Use a `rich` table and a `[bold yellow]Key Architect Insight[/bold yellow]` summary. Prefer counts or a deterministic model when timing would not answer the question.
-   - Run the lab with `.venv\Scripts\python.exe`. Name what was measured, what was simulated, and which assumption would change the result. Do not label a size or work-count ratio as a speedup.
+   - Run the lab with the workspace interpreter for the execution host. Say whether it is a model, a local observation, or an integration with a real service. Name what was measured, what was simulated, and which assumption would change the result. Do not label a size or work-count ratio as a speedup.
 4. **Step 4 — Structured Lesson Note**:
    - Create or update the lesson's Markdown file following the [lesson note template](08-Templates-And-Checklists/lesson-note-template.md). Save its core outcome, lab result, and unanswered challenge. A prepared note or lab is not progress until the lesson is taught.
 5. **Step 5 — The Socratic Challenge (STOP & WAIT)**:

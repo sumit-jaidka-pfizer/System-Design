@@ -6,19 +6,13 @@ Start at [1.0, CPU Cache, Memory, and I/O Primer](1.0-cache-and-io-primer.md), o
 
 ## Run the Labs
 
-Run the commands from the repository root, the folder containing [ROADMAP.md](../ROADMAP.md), in PowerShell. Use the existing `.venv` if it is set up. If `.venv` is missing, create it using Python 3.14 and the Windows `py` launcher:
+Use the [core setup](../README.md#local-environment-setup) from the repository root. Start with the cache model on macOS:
 
-```powershell
-py -3.14 -m venv .venv
+```sh
+.venv/bin/python 01-OS-And-Networking-Foundations/labs/cache_and_io_primer.py
 ```
 
-If the lab packages are missing, install them in `.venv`:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install rich fastapi httpx uvicorn 'pydantic>=2'
-```
-
-Start with the cache model:
+Or on Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe .\01-OS-And-Networking-Foundations\labs\cache_and_io_primer.py

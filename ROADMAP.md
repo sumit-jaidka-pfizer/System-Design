@@ -2,9 +2,11 @@
 
 ## Core Path and Deep Dives
 
-Start at `0.1`. Follow the core order listed for each level, using [PROGRESS.md](PROGRESS.md) to resume. A **Deep dive** or an optional subtopic is available when it answers a question; it is not a gate. Labs run on Windows with the workspace Python, without Docker.
+Start at `0.1`. Follow the core order listed for each level, using [PROGRESS.md](PROGRESS.md) to resume. A **Deep dive** or an optional subtopic is available when it answers a question; it is not a gate. The [core setup](README.md#local-environment-setup) supports macOS and Windows without external services.
 
 **One evolving project:** Start with a shop that records an order and looks it up. In Level 0, the order is an example in small labs. Build the first HTTP service in `1.4`, then keep improving that same service. At each capstone, state what the service promises, choose a workload, measure the simplest version, and justify one change. Practice the [interview framework](08-Templates-And-Checklists/45-min-interview-framework.md) untimed from the first service.
+
+**Optional integrations:** [Compare the in-memory and SQLite services over loopback](02-Storage-Engines-And-Databases/README.md#optional-measure-before-scaling) before adding infrastructure. Add native services where an experiment needs their behavior, such as testing PostgreSQL transaction contention or sharing a cache across workers. Keep the core labs and checkpoints independent of those integrations.
 
 ```mermaid
 flowchart TD
