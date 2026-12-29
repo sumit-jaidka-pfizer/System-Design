@@ -39,7 +39,7 @@ Use the following sequence at the depth appropriate to the lesson:
 ---
 
 ## 3. Session Handoff
-- Start from [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Honor an explicit module ID or title; for a generic request to continue, use **Next action**. Offer a short prerequisite recap when needed instead of silently switching modules.
+- Start from [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). When a request names a separate track, such as [Design Patterns](Design-Patterns/README.md) or [Async Programming](Async-Programming/README.md), use that track's own `ROADMAP.md` and `PROGRESS.md` for every step below. Honor an explicit module ID or title; for a generic request to continue, use **Next action**. Offer a short prerequisite recap when needed instead of silently switching modules.
 - When asking a lesson's challenge, link its note under **Lesson Checkpoints**, set that lesson to **Awaiting answer**, and set **Next action** to resume it. Preserve any other paused checkpoints. Clarification questions leave the challenge pending.
 - After a real attempt, give feedback. If a key misconception remains, keep **Awaiting answer** and save one new question that tests the missing idea. Resume from that unanswered follow-up in a new chat. Accept correct reasoning in the learner's own words.
 - Once the learner demonstrates the core outcome, record their takeaway, mark the roadmap checkbox, and replace the checkpoint with one completion row. Point **Next action** to the next unfinished core lesson on the recommended path unless the learner chose another target. Optional deep dives never block the core path. Reviewing a completed lesson does not create another completion row.

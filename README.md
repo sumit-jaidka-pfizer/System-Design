@@ -34,6 +34,7 @@ Start with Auto or a fast model for lessons and lab walkthroughs. Switch to a st
 | `00` through `04` folders | Prepared core lessons and runnable local labs |
 | `05` through `07` folders | Planned production, case study, and AI systems lessons in the [roadmap](ROADMAP.md) |
 | [Design Patterns](Design-Patterns/README.md) | Separate local Python track; no service dependencies |
+| [Async Programming](Async-Programming/README.md) | Separate track: language-neutral async foundations, Python labs, and a Java chapter; no service dependencies |
 | [08-Templates-And-Checklists/](08-Templates-And-Checklists/) | Interview framework, 2026 latency numbers, trade-off matrices, lesson note template, and mock interview scorecards |
 
 ---
@@ -68,7 +69,7 @@ py -3.14 -m venv .venv
 
 | Profile | Install in `.venv` | Preflight argument |
 | :--- | :--- | :--- |
-| **Starter**: Level 0, Level 4, or Design Patterns | `-m pip install rich` | `--profile starter` |
+| **Starter**: Level 0, Level 4, Design Patterns, or Async Programming | `-m pip install rich` | `--profile starter` |
 | **Core**: all prepared core labs | `-m pip install -r requirements.txt` | `--profile core` (default) |
 | **Analytics**: optional Level 2 SQLite/DuckDB comparison | `-m pip install rich duckdb` | `--profile analytics` |
 
